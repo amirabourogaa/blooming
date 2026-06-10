@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Blooming by Rayhane — Nail Studio</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=Jost:wght@200;300;400;500&family=Great+Vibes&display=swap" rel="stylesheet"/>
+
+<script>
+tailwind.config={theme:{extend:{colors:{
+  rose1:'#FDF5F3',rose2:'#F8E8E3',rose3:'#F0D0C8',rose4:'#E2AFA3',rose5:'#C98878',
+  nude1:'#F9F2EE',nude2:'#EFE3DA',nude3:'#DECCBF',nude4:'#C9AFA0',nude5:'#A88878',
+  moka:'#5A3A32',nuit:'#2A1A14',
+  or1:'#FBF0D8',or2:'#E8CC88',or3:'#C9A96E',or4:'#A07840',or5:'#6B4E20',
+  blush:'#F2C4B8',
+},fontFamily:{
+  display:['Cormorant Garamond','serif'],
+  script:['Great Vibes','cursive'],
+  body:['Jost','sans-serif'],
+}}}}
+</script>
+
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Jost',sans-serif;background:#FDF5F3;color:#2A1A14;overflow-x:hidden}
+
+/* ══ CUSTOM SCROLLBAR ══ */
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:#F8E8E3}
+::-webkit-scrollbar-thumb{background:#C9A96E;border-radius:2px}
+
+/* ══ PRELOADER ══ */
+#preloader{
+  position:fixed;inset:0;z-index:9999;
+  background:#2A1A14;
+  display:flex;align-items:center;justify-content:center;flex-direction:column;gap:20px;
+  transition:opacity 1s ease,transform 1s ease;
+}
+#preloader.hide{opacity:0;pointer-events:none}
+.pl-bloom{
+  position:relative;width:80px;height:80px;
+}
+.pl-petal{
+  position:absolute;width:18px;height:30px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;
+  background:linear-gradient(180deg,#E8CC88,#C9A96E);
+  transform-origin:50% 100%;
+  opacity:0;
+  animation:petalBloom 2s ease forwards;
+}
+.pl-petal:nth-child(1){left:31px;top:6px;transform:rotate(0deg);animation-delay:.0s}
+.pl-petal:nth-child(2){left:31px;top:6px;transform:rotate(45deg);animation-delay:.1s}
+.pl-petal:nth-child(3){left:31px;top:6px;transform:rotate(90deg);animation-delay:.2s}
+.pl-petal:nth-child(4){left:31px;top:6px;transform:rotate(135deg);animation-delay:.3s}
+.pl-petal:nth-child(5){left:31px;top:6px;transform:rotate(180deg);animation-delay:.4s}
+.pl-petal:nth-child(6){left:31px;top:6px;transform:rotate(225deg);animation-delay:.5s}
+.pl-petal:nth-child(7){left:31px;top:6px;transform:rotate(270deg);animation-delay:.6s}
+.pl-petal:nth-child(8){left:31px;top:6px;transform:rotate(315deg);animation-delay:.7s}
+.pl-center{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:16px;height:16px;border-radius:50%;background:#F8E8E3;
+  box-shadow:0 0 0 2px #C9A96E;
+}
+@keyframes petalBloom{
+  0%{opacity:0;transform:rotate(var(--r)) scaleY(0)}
+  60%{opacity:1;transform:rotate(var(--r)) scaleY(1.1)}
+  100%{opacity:.9;transform:rotate(var(--r)) scaleY(1)}
+}
+
+/* ══ GOLD TEXT ══ */
+.gold-text{
+  background:linear-gradient(90deg,#C9A96E 0%,#FBF0D8 35%,#E8CC88 55%,#C9A96E 100%);
+  background-size:250% auto;
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;
+  animation:gShimmer 5s linear infinite;
+}
+@keyframes gShimmer{0%{background-position:0%}100%{background-position:250%}}
+
+/* ══ PETAL ANIMATION (ambient BG) ══ */
+.petal-bg{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1}
+.fp{
+  position:absolute;opacity:0;
+  animation:fallPetal linear infinite;
+}
+@keyframes fallPetal{
+  0%  {opacity:0;transform:translateY(-40px) rotate(0deg)}
+  10% {opacity:.6}
+  90% {opacity:.3}
+  100%{opacity:0;transform:translateY(110vh) rotate(720deg)}
+}
+
+/* ══ NAV ══ */
+nav{position:fixed;top:0;left:0;right:0;z-index:200;transition:all .5s ease}
+nav.scrolled{background:rgba(42,26,20,.96);backdrop-filter:blur(16px);box-shadow:0 1px 0 rgba(201,169,110,.18)}
+
+/* ══ HERO SLIDES ══ */
+.slide{position:absolute;inset:0;opacity:0;transition:opacity 1.4s cubic-bezier(.4,0,.2,1)}
+.slide.active{opacity:1}
+
+/* ══ SLIDE CONTENT ANIMATIONS ══ */
+.slide.active .sc-eyebrow{animation:scIn .8s .3s both}
+.slide.active .sc-title  {animation:scIn 1s .55s both}
+.slide.active .sc-line   {animation:scLine .8s .8s both}
+.slide.active .sc-body   {animation:scIn .8s 1s both}
+.slide.active .sc-cta    {animation:scIn .8s 1.2s both}
+@keyframes scIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes scLine{from{width:0;opacity:0}to{width:48px;opacity:1}}
+
+/* ══ REVEAL ══ */
+.rv  {opacity:0;transform:translateY(28px);transition:opacity .9s ease,transform .9s ease}
+.rvl {opacity:0;transform:translateX(-28px);transition:opacity .9s ease,transform .9s ease}
+.rvr {opacity:0;transform:translateX(28px);transition:opacity .9s ease,transform .9s ease}
+.rv.on,.rvl.on,.rvr.on{opacity:1;transform:translate(0)}
+
+/* ══ GOLD LINE ══ */
+.gl{display:block;height:1px;background:linear-gradient(90deg,transparent,#C9A96E,transparent)}
+.gl-solid{display:inline-block;height:1px;background:#C9A96E}
+
+/* ══ EYEBROW ══ */
+.eyebrow{font-family:'Jost',sans-serif;font-size:10px;font-weight:400;letter-spacing:.22em;text-transform:uppercase}
+
+/* ══ BUTTONS ══ */
+.btn-outline{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:11px 28px;border:1px solid rgba(201,169,110,.7);
+  color:#C9A96E;font-family:'Jost',sans-serif;font-size:10px;font-weight:500;
+  letter-spacing:.2em;text-transform:uppercase;text-decoration:none;
+  transition:all .35s ease;cursor:pointer;background:transparent;
+  position:relative;overflow:hidden;
+}
+.btn-outline::before{
+  content:'';position:absolute;inset:0;
+  background:#C9A96E;transform:translateX(-101%);transition:transform .35s ease;z-index:0;
+}
+.btn-outline:hover::before{transform:translateX(0)}
+.btn-outline:hover{color:#2A1A14}
+.btn-outline span,.btn-outline svg{position:relative;z-index:1}
+
+.btn-fill{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:12px 32px;background:#C9A96E;
+  color:#2A1A14;font-family:'Jost',sans-serif;font-size:10px;font-weight:500;
+  letter-spacing:.2em;text-transform:uppercase;text-decoration:none;
+  transition:all .35s ease;cursor:pointer;
+  position:relative;overflow:hidden;
+}
+.btn-fill::before{
+  content:'';position:absolute;inset:0;
+  background:#E8CC88;transform:translateX(-101%);transition:transform .35s ease;z-index:0;
+}
+.btn-fill:hover::before{transform:translateX(0)}
+.btn-fill span,.btn-fill svg{position:relative;z-index:1}
+
+/* ══ PROGRESS BAR HERO ══ */
+#pgbar{position:absolute;bottom:0;left:0;height:1px;background:linear-gradient(90deg,#C9A96E,#E8CC88);z-index:30;width:0}
+
+/* ══ DOTS ══ */
+.dot{width:5px;height:5px;border-radius:50%;background:rgba(201,169,110,.35);cursor:pointer;transition:all .3s}
+.dot.active{background:#C9A96E;width:20px;border-radius:3px}
+
+/* ══ SERVICE CARDS ══ */
+.svc-card{overflow:hidden;position:relative;cursor:pointer}
+.svc-card img{transition:transform .8s cubic-bezier(.4,0,.2,1)}
+.svc-card:hover img{transform:scale(1.07)}
+.svc-overlay{
+  position:absolute;inset:0;
+  background:linear-gradient(to top,rgba(42,26,20,.9) 0%,rgba(42,26,20,.05) 55%);
+  transition:opacity .4s;
+}
+.svc-body{position:absolute;bottom:0;left:0;right:0;padding:1.6rem;transform:translateY(6px);transition:transform .4s ease}
+.svc-card:hover .svc-body{transform:translateY(0)}
+.svc-card:hover .svc-overlay{background:linear-gradient(to top,rgba(42,26,20,.95) 0%,rgba(42,26,20,.2) 55%)}
+
+/* ══ ABOUT FRAME ══ */
+.about-frame{position:relative}
+.about-frame::after{
+  content:'';position:absolute;top:16px;left:16px;right:-16px;bottom:-16px;
+  border:1px solid rgba(201,169,110,.45);z-index:0;pointer-events:none;
+}
+.about-frame>*{position:relative;z-index:1}
+
+/* ══ FLOATING PETALS (hero decoration) ══ */
+.hero-petal{
+  position:absolute;pointer-events:none;
+  background:rgba(226,175,163,.25);
+  border-radius:50% 50% 50% 50%/60% 60% 40% 40%;
+  filter:blur(1px);
+}
+
+/* ══ BLOOM ICON (logo) ══ */
+.logo-bloom{display:inline-block;vertical-align:middle;margin-right:8px}
+
+/* ══ CONTACT CARD ══ */
+.cinfo{display:flex;gap:16px;align-items:flex-start;padding:20px 0;border-bottom:1px solid rgba(201,169,110,.15)}
+.cinfo:last-of-type{border-bottom:none}
+.cicon{
+  width:44px;height:44px;border-radius:50%;
+  border:1px solid rgba(201,169,110,.4);
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;transition:all .3s;
+}
+.cicon:hover{background:rgba(201,169,110,.1);border-color:#C9A96E}
+
+/* ══ MAP ══ */
+.map-wrap{position:relative;overflow:hidden;border:1px solid rgba(201,169,110,.25)}
+.map-wrap::after{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  box-shadow:inset 0 0 40px rgba(42,26,20,.15);
+}
+
+/* ══ CURSOR ══ */
+#cursor{
+  position:fixed;pointer-events:none;z-index:9998;
+  width:8px;height:8px;border-radius:50%;background:#C9A96E;
+  transform:translate(-50%,-50%);transition:transform .1s;
+  mix-blend-mode:multiply;
+}
+#cursor-ring{
+  position:fixed;pointer-events:none;z-index:9997;
+  width:36px;height:36px;border-radius:50%;
+  border:1px solid rgba(201,169,110,.5);
+  transform:translate(-50%,-50%);
+  transition:left .12s ease,top .12s ease,width .3s,height .3s,opacity .3s;
+}
+
+/* ══ SECTION TRANSITION BAND ══ */
+.petal-band{
+  height:120px;position:relative;overflow:hidden;
+  background:linear-gradient(180deg,#FDF5F3,#F8E8E3);
+}
+
+/* ══ STAGGER DELAYS ══ */
+.d1{transition-delay:.05s}.d2{transition-delay:.15s}.d3{transition-delay:.25s}
+.d4{transition-delay:.35s}.d5{transition-delay:.45s}.d6{transition-delay:.55s}
+
+/* ══ QUOTE ══ */
+.quote-mark{font-family:'Great Vibes',cursive;font-size:120px;line-height:1;color:rgba(201,169,110,.15);position:absolute;top:-20px;left:20px;pointer-events:none}
+
+/* ══ HORIZONTAL SCROLL TICKER ══ */
+.ticker-wrap{overflow:hidden;white-space:nowrap;border-top:1px solid rgba(201,169,110,.2);border-bottom:1px solid rgba(201,169,110,.2);padding:14px 0;background:#F8E8E3}
+.ticker-track{display:inline-block;animation:ticker 30s linear infinite}
+@keyframes ticker{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* ══ SHIMMER BORDER CARD ══ */
+.shimmer-border{
+  position:relative;
+}
+.shimmer-border::before{
+  content:'';position:absolute;inset:-1px;border-radius:inherit;
+  background:linear-gradient(135deg,#C9A96E,#FBF0D8,#C9A96E,#A07840);
+  background-size:300% 300%;
+  animation:borderShimmer 4s linear infinite;
+  z-index:0;
+}
+.shimmer-border>*{position:relative;z-index:1}
+@keyframes borderShimmer{0%{background-position:0% 50%}100%{background-position:300% 50%}}
+
+@media(prefers-reduced-motion:reduce){
+  *{animation-duration:0.01ms!important;transition-duration:0.01ms!important}
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════ PRELOADER ══════════ -->
+<div id="preloader">
+  <div class="pl-bloom">
+    <div class="pl-petal" style="--r:0deg"></div>
+    <div class="pl-petal" style="--r:45deg"></div>
+    <div class="pl-petal" style="--r:90deg"></div>
+    <div class="pl-petal" style="--r:135deg"></div>
+    <div class="pl-petal" style="--r:180deg"></div>
+    <div class="pl-petal" style="--r:225deg"></div>
+    <div class="pl-petal" style="--r:270deg"></div>
+    <div class="pl-petal" style="--r:315deg"></div>
+    <div class="pl-center"></div>
+  </div>
+  <p class="eyebrow" style="color:#C9A96E;letter-spacing:.3em;font-size:11px">Blooming by Rayhane</p>
+</div>
+
+<!-- Custom cursor -->
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<!-- ══════════ NAV ══════════ -->
+<nav id="navbar" class="py-5 px-6 lg:px-12">
+  <div class="max-w-7xl mx-auto flex items-center justify-between">
+
+    <!-- LOGO -->
+    <a href="#" class="flex items-center gap-2">
+      <svg class="logo-bloom" width="28" height="28" viewBox="0 0 28 28" fill="none">
+        <ellipse cx="14" cy="7"  rx="4" ry="7" fill="rgba(201,169,110,.8)" transform="rotate(0  14 14)"/>
+        <ellipse cx="14" cy="7"  rx="4" ry="7" fill="rgba(201,169,110,.6)" transform="rotate(45 14 14)"/>
+        <ellipse cx="14" cy="7"  rx="4" ry="7" fill="rgba(201,169,110,.7)" transform="rotate(90 14 14)"/>
+        <ellipse cx="14" cy="7"  rx="4" ry="7" fill="rgba(201,169,110,.5)" transform="rotate(135 14 14)"/>
+        <circle cx="14" cy="14" r="4" fill="#F8E8E3" stroke="#C9A96E" stroke-width=".8"/>
+      </svg>
+      <div>
+        <p class="eyebrow" style="color:rgba(201,169,110,.7);font-size:8px;line-height:1">Nail Studio</p>
+        <p class="font-display text-nude1 font-light" style="font-size:18px;line-height:1.1;letter-spacing:.04em">
+          Blooming <em class="gold-text">by Rayhane</em>
+        </p>
+      </div>
+    </a>
+
+    <!-- DESKTOP NAV -->
+    <div class="hidden md:flex items-center gap-10">
+      <a href="#about"    class="eyebrow text-nude3 hover:text-or3 transition-colors duration-300">À propos</a>
+      <a href="#services" class="eyebrow text-nude3 hover:text-or3 transition-colors duration-300">Prestations</a>
+      <a href="#contact"  class="eyebrow text-nude3 hover:text-or3 transition-colors duration-300">Contact</a>
+      <a href="#contact"  class="btn-outline"><span>Réserver</span></a>
+    </div>
+
+    <!-- MOBILE -->
+    <button id="mobileBtn" class="md:hidden" aria-label="Menu">
+      <svg width="22" height="22" fill="none" stroke="#C9A96E" stroke-width="1.5" viewBox="0 0 24 24">
+        <path d="M3 7h18M3 12h18M3 17h18"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- MOBILE MENU -->
+  <div id="mobileMenu" class="md:hidden hidden flex-col px-6 pb-6 pt-4 gap-5 bg-nuit bg-opacity-98">
+    <a href="#about"    class="eyebrow text-nude3 py-1">À propos</a>
+    <a href="#services" class="eyebrow text-nude3 py-1">Prestations</a>
+    <a href="#contact"  class="eyebrow text-nude3 py-1">Contact</a>
+    <a href="#contact"  class="btn-fill mt-2 justify-center"><span>Prendre rendez-vous</span></a>
+  </div>
+</nav>
+
+<!-- ══════════ HERO ══════════ -->
+<section id="hero" class="relative w-full h-screen overflow-hidden">
+
+  <!-- SLIDE 1 — Dark nude with floating petals -->
+  <div class="slide active" data-slide="0">
+    <div class="absolute inset-0" style="background:linear-gradient(135deg,#2A1A14 0%,#3d2018 50%,#2A1A14 100%)">
+      <!-- Ambient glow blobs -->
+      <div class="absolute top-1/4 left-1/3 w-96 h-96 rounded-full opacity-15" style="background:radial-gradient(circle,#E2AFA3,transparent 70%)"></div>
+      <div class="absolute bottom-1/4 right-1/4 w-72 h-72 rounded-full opacity-10" style="background:radial-gradient(circle,#C9A96E,transparent 70%)"></div>
+    </div>
+    <!-- Animated petals -->
+    <div class="petal-bg" id="petalBg"></div>
+    <div class="absolute inset-0 flex items-center justify-center" style="z-index:5">
+      <div class="text-center px-6 max-w-3xl">
+        <p class="sc-eyebrow eyebrow mb-5" style="color:rgba(201,169,110,.8)">Nail Studio d'exception · Paris</p>
+        <div class="sc-title">
+          <p class="font-script text-or2 mb-2" style="font-size:clamp(2.5rem,6vw,5rem);line-height:1">Blooming</p>
+          <h1 class="font-display text-nude1 font-light leading-none" style="font-size:clamp(1.4rem,3.5vw,2.8rem);letter-spacing:.08em">
+            by <span class="gold-text" style="font-style:italic">Rayhane</span>
+          </h1>
+        </div>
+        <span class="sc-line gl-solid block mx-auto my-7" style="width:48px;background:#C9A96E"></span>
+        <p class="sc-body font-body font-light text-nude3 mb-10" style="font-size:14px;letter-spacing:.06em;line-height:1.9">
+          Chaque pose est un geste d'amour.<br>Chaque ongle, une fleur en bloom.
+        </p>
+        <div class="sc-cta flex flex-wrap gap-4 justify-center">
+          <a href="#services" class="btn-fill"><span>Découvrir</span></a>
+          <a href="#contact"  class="btn-outline"><span>Réserver</span></a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 2 — Rosy nude photo -->
+  <div class="slide" data-slide="1">
+    <div class="absolute inset-0" style="background:url('https://images.unsplash.com/photo-1604654894610-df63bc536371?w=1800&q=85') center/cover no-repeat">
+      <div class="absolute inset-0" style="background:linear-gradient(160deg,rgba(42,26,20,.75) 0%,rgba(201,109,80,.08) 100%)"></div>
+    </div>
+    <div class="absolute inset-0 flex items-center" style="z-index:5">
+      <div class="px-10 md:px-24 max-w-2xl">
+        <p class="sc-eyebrow eyebrow mb-4" style="color:#E8CC88">Pose gel · Extensions · French</p>
+        <h2 class="sc-title font-display font-light text-nude1 leading-tight" style="font-size:clamp(2.5rem,5vw,4.5rem)">
+          La <em style="color:#F0D0C8">douceur</em><br>d'une fleur,<br>la <span class="gold-text">solidité</span> de l'or
+        </h2>
+        <span class="sc-line gl-solid block my-6" style="width:48px;background:#C9A96E"></span>
+        <p class="sc-body font-body font-light text-nude3 text-sm" style="line-height:1.9;max-width:380px">
+          Tenue impeccable jusqu'à 4 semaines — résultat qui sublime votre élégance naturelle.
+        </p>
+        <div class="sc-cta mt-8">
+          <a href="#services" class="btn-outline"><span>Nos prestations</span></a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 3 — Rosy warm -->
+  <div class="slide" data-slide="2">
+    <div class="absolute inset-0" style="background:linear-gradient(145deg,#3d1a1a 0%,#2A1A14 40%,#3d2820 100%)">
+      <div class="absolute inset-0 opacity-20" style="background:url('https://images.unsplash.com/photo-1519014816548-bf5fe059798b?w=1800&q=70') center/cover no-repeat;mix-blend-mode:luminosity"></div>
+      <div class="absolute top-0 right-0 w-2/3 h-full opacity-30" style="background:radial-gradient(ellipse at right,#E2AFA3,transparent 60%)"></div>
+    </div>
+    <div class="absolute inset-0 flex items-center justify-end" style="z-index:5">
+      <div class="text-right px-10 md:px-24 max-w-2xl">
+        <p class="sc-eyebrow eyebrow mb-4" style="color:rgba(226,175,163,.9)">Nail Art · Créations uniques</p>
+        <h2 class="sc-title font-display font-light text-nude1 leading-tight" style="font-size:clamp(2.5rem,5vw,4.5rem)">
+          Votre peau,<br>notre <em style="color:#F0D0C8">canvas.</em><br><span class="gold-text">L'or, notre voix.</span>
+        </h2>
+        <span class="sc-line gl-solid block ml-auto my-6" style="width:48px;background:#C9A96E"></span>
+        <p class="sc-body font-body font-light text-nude3 text-sm" style="line-height:1.9">
+          Dorures, gemmes, peinture main levée — des créations signées Rayhane, pour vous et vous seule.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 4 — Bloom & gold lines -->
+  <div class="slide" data-slide="3">
+    <div class="absolute inset-0" style="background:#F8E8E3">
+      <svg class="absolute inset-0 w-full h-full" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" fill="none">
+        <circle cx="720" cy="450" r="380" stroke="rgba(201,169,110,.15)" stroke-width="1"/>
+        <circle cx="720" cy="450" r="260" stroke="rgba(201,169,110,.12)" stroke-width=".8"/>
+        <circle cx="720" cy="450" r="150" stroke="rgba(201,169,110,.1)" stroke-width=".6"/>
+        <line x1="0" y1="0" x2="1440" y2="900" stroke="rgba(201,169,110,.08)" stroke-width=".5"/>
+        <line x1="1440" y1="0" x2="0" y2="900" stroke="rgba(201,169,110,.08)" stroke-width=".5"/>
+      </svg>
+      <!-- Large bloom center -->
+      <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" style="width:500px;height:500px;opacity:.07">
+        <svg viewBox="0 0 200 200" fill="none" width="100%" height="100%">
+          <ellipse cx="100" cy="40" rx="20" ry="40" fill="#C9A96E" transform="rotate(0 100 100)"/>
+          <ellipse cx="100" cy="40" rx="20" ry="40" fill="#C9A96E" transform="rotate(30 100 100)"/>
+          <ellipse cx="100" cy="40" rx="20" ry="40" fill="#C9A96E" transform="rotate(60 100 100)"/>
+          <ellipse cx="100" cy="40" rx="20" ry="40" fill="#C9A96E" transform="rotate(90 100 100)"/>
+          <ellipse cx="100" cy="40" rx="20" ry="40" fill="#C9A96E" transform="rotate(120 100 100)"/>
+          <ellipse cx="100" cy="40" rx="20" ry="40" fill="#C9A96E" transform="rotate(150 100 100)"/>
+          <ellipse cx="100" cy="40" rx="20" ry="40" fill="#C9A96E" transform="rotate(180 100 100)"/>
+          <ellipse cx="100" cy="40" rx="20" ry="40" fill="#C9A96E" transform="rotate(210 100 100)"/>
+          <ellipse cx="100" cy="40" rx="20" ry="40" fill="#C9A96E" transform="rotate(240 100 100)"/>
+          <ellipse cx="100" cy="40" rx="20" ry="40" fill="#C9A96E" transform="rotate(270 100 100)"/>
+          <ellipse cx="100" cy="40" rx="20" ry="40" fill="#C9A96E" transform="rotate(300 100 100)"/>
+          <ellipse cx="100" cy="40" rx="20" ry="40" fill="#C9A96E" transform="rotate(330 100 100)"/>
+          <circle cx="100" cy="100" r="22" fill="#C9A96E"/>
+        </svg>
+      </div>
+    </div>
+    <div class="absolute inset-0 flex items-center justify-center" style="z-index:5">
+      <div class="text-center px-6 max-w-3xl">
+        <p class="sc-eyebrow eyebrow mb-5" style="color:#A07840">Le luxe du soin · Depuis 2018</p>
+        <h2 class="sc-title font-display font-light text-nuit leading-tight" style="font-size:clamp(2.5rem,5vw,4.5rem)">
+          Une expérience<br><em><span class="gold-text">hors du commun</span></em>
+        </h2>
+        <span class="sc-line gl-solid block mx-auto my-6" style="width:48px;background:#C9A96E"></span>
+        <p class="sc-body font-body font-light text-moka text-sm mb-10" style="line-height:1.9">
+          Salon intime, service sur mesure, ambiance feutrée.<br>
+          Parce que vous méritez de vous épanouir.
+        </p>
+        <div class="sc-cta">
+          <a href="#contact" class="btn-fill" style="background:#2A1A14;color:#C9A96E">
+            <span>Prendre rendez-vous</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dots -->
+  <div class="absolute bottom-8 left-1/2 -translate-x-1/2 flex items-center gap-3 z-30">
+    <div class="dot active" onclick="goToSlide(0)"></div>
+    <div class="dot"        onclick="goToSlide(1)"></div>
+    <div class="dot"        onclick="goToSlide(2)"></div>
+    <div class="dot"        onclick="goToSlide(3)"></div>
+  </div>
+
+  <!-- Arrows -->
+  <button onclick="prevSlide()" aria-label="Précédent"
+    class="absolute left-5 top-1/2 -translate-y-1/2 z-30 w-9 h-9 border border-or3 border-opacity-40 flex items-center justify-center hover:bg-or3 hover:bg-opacity-15 transition-all duration-300">
+    <svg width="14" height="14" fill="none" stroke="#C9A96E" stroke-width="1.5" viewBox="0 0 24 24"><path d="M15 19l-7-7 7-7"/></svg>
+  </button>
+  <button onclick="nextSlide()" aria-label="Suivant"
+    class="absolute right-5 top-1/2 -translate-y-1/2 z-30 w-9 h-9 border border-or3 border-opacity-40 flex items-center justify-center hover:bg-or3 hover:bg-opacity-15 transition-all duration-300">
+    <svg width="14" height="14" fill="none" stroke="#C9A96E" stroke-width="1.5" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
+  </button>
+
+  <!-- Progress -->
+  <div id="pgbar"></div>
+
+  <!-- Scroll hint -->
+  <div class="absolute bottom-10 right-8 z-30 flex flex-col items-center gap-2">
+    <div style="width:1px;height:48px;background:linear-gradient(to bottom,transparent,#C9A96E);animation:pulseH 2s ease infinite"></div>
+    <p class="eyebrow" style="writing-mode:vertical-rl;color:rgba(201,169,110,.6);font-size:8px;letter-spacing:.2em">Défiler</p>
+  </div>
+  <style>
+  @keyframes pulseH{0%,100%{opacity:.4}50%{opacity:1}}
+  </style>
+</section>
+
+<!-- ══════════ TICKER ══════════ -->
+<div class="ticker-wrap">
+  <div class="ticker-track">
+    <span class="eyebrow text-or4 mx-8" style="font-size:10px">✦ Pose gel</span>
+    <span class="eyebrow text-or4 mx-8" style="font-size:10px">✦ Extensions</span>
+    <span class="eyebrow text-or4 mx-8" style="font-size:10px">✦ Nail art dorure</span>
+    <span class="eyebrow text-or4 mx-8" style="font-size:10px">✦ Manucure japonaise</span>
+    <span class="eyebrow text-or4 mx-8" style="font-size:10px">✦ Semi-permanent</span>
+    <span class="eyebrow text-or4 mx-8" style="font-size:10px">✦ Baby boomer</span>
+    <span class="eyebrow text-or4 mx-8" style="font-size:10px">✦ Dépose soignée</span>
+    <span class="eyebrow text-or4 mx-8" style="font-size:10px">✦ Pose gel</span>
+    <span class="eyebrow text-or4 mx-8" style="font-size:10px">✦ Extensions</span>
+    <span class="eyebrow text-or4 mx-8" style="font-size:10px">✦ Nail art dorure</span>
+    <span class="eyebrow text-or4 mx-8" style="font-size:10px">✦ Manucure japonaise</span>
+    <span class="eyebrow text-or4 mx-8" style="font-size:10px">✦ Semi-permanent</span>
+    <span class="eyebrow text-or4 mx-8" style="font-size:10px">✦ Baby boomer</span>
+    <span class="eyebrow text-or4 mx-8" style="font-size:10px">✦ Dépose soignée</span>
+  </div>
+</div>
+
+<!-- ══════════ ABOUT ══════════ -->
+<section id="about" class="py-28 px-6 lg:px-12" style="background:#FDF5F3">
+  <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-20 items-center">
+
+    <!-- Image -->
+    <div class="about-frame rvl">
+      <img src="https://images.unsplash.com/photo-1519014816548-bf5fe059798b?w=900&q=85"
+           alt="Salon Blooming by Rayhane"
+           style="width:100%;height:480px;object-fit:cover;display:block"/>
+      <!-- Floating stat badge -->
+      <div class="absolute -bottom-8 -right-4 px-7 py-5 z-10" style="background:#2A1A14;min-width:150px">
+        <p class="font-display text-nude1 font-light leading-none" style="font-size:2.5rem">+6</p>
+        <p class="eyebrow mt-1" style="color:#C9A96E;font-size:8px">ans d'expertise</p>
+      </div>
+      <!-- Rose accent corner -->
+      <div class="absolute top-0 left-0 w-12 h-12" style="background:rgba(226,175,163,.3)"></div>
+    </div>
+
+    <!-- Text -->
+    <div class="rvr">
+      <p class="eyebrow mb-4" style="color:#C9A96E">Notre histoire</p>
+      <div class="gl-solid mb-7 block" style="width:40px;height:1px;background:#C9A96E"></div>
+      <h2 class="font-display font-light text-nuit leading-tight mb-3" style="font-size:clamp(2rem,3.5vw,3rem)">
+        Née d'une passion,<br>guidée par la
+      </h2>
+      <p class="font-script mb-7" style="font-size:clamp(2.2rem,4vw,3.5rem);color:#C9A96E;line-height:1">beauté</p>
+      <p class="font-body font-light text-moka text-sm leading-loose mb-5">
+        Rayhane a fondé son studio avec une conviction : chaque cliente mérite une expérience unique, intime, et raffinée. Formée aux meilleures techniques françaises et coréennes, elle mêle précision technique et sensibilité artistique.
+      </p>
+      <p class="font-body font-light mb-10 text-sm leading-loose" style="color:#A88878">
+        Dans un cadre pensé comme un cocon — teintes nude, lumières douces, senteurs florales — le temps s'arrête pour laisser place à votre épanouissement.
+      </p>
+
+      <!-- Stats -->
+      <div class="grid grid-cols-3 gap-0 mb-10 border-t border-nude3 border-opacity-50">
+        <div class="text-center pt-5 pr-4 border-r border-nude3 border-opacity-30">
+          <p class="font-display font-light text-nuit" style="font-size:2rem">98%</p>
+          <p class="eyebrow mt-1" style="color:#A88878;font-size:8px">Satisfaction</p>
+        </div>
+        <div class="text-center pt-5 px-4 border-r border-nude3 border-opacity-30">
+          <p class="font-display font-light text-nuit" style="font-size:2rem">1.2k</p>
+          <p class="eyebrow mt-1" style="color:#A88878;font-size:8px">Clientes fidèles</p>
+        </div>
+        <div class="text-center pt-5 pl-4">
+          <p class="font-display font-light text-nuit" style="font-size:2rem">12</p>
+          <p class="eyebrow mt-1" style="color:#A88878;font-size:8px">Prestations</p>
+        </div>
+      </div>
+
+      <a href="#contact" class="btn-outline"><span>Rencontrer Rayhane</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ SERVICES ══════════ -->
+<section id="services" class="py-28 px-6 lg:px-12" style="background:#F8E8E3">
+  <div class="max-w-7xl mx-auto">
+
+    <div class="text-center mb-16 rv">
+      <p class="eyebrow mb-4" style="color:#C9A96E">Ce que nous offrons</p>
+      <div class="gl mx-auto mb-6" style="width:80px"></div>
+      <h2 class="font-display font-light text-nuit leading-tight" style="font-size:clamp(2rem,3.5vw,3rem)">
+        Nos prestations <em class="gold-text">signature</em>
+      </h2>
+    </div>
+
+    <!-- 3 col grid -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-1 mb-1">
+
+      <!-- Card 1 — tall -->
+      <div class="svc-card rv d1" style="height:500px">
+        <img src="https://images.unsplash.com/photo-1604654894610-df63bc536371?w=700&q=85" alt="Pose gel" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"/>
+        <div class="svc-overlay"></div>
+        <div class="svc-body">
+          <p class="eyebrow mb-2" style="color:rgba(201,169,110,.7)">Pose gel</p>
+          <h3 class="font-display text-nude1 font-light text-2xl mb-2">L'essentiel raffiné</h3>
+          <div class="gl-solid block mb-3" style="width:28px;height:1px;background:#C9A96E"></div>
+          <p class="font-body font-light text-nude3 text-xs leading-loose mb-3">
+            Finition naturelle ou french. Tenue garantie 4 semaines.
+          </p>
+          <p class="font-display font-light" style="color:#C9A96E;font-size:1.2rem">À partir de 45 €</p>
+        </div>
+      </div>
+
+      <!-- Card 2 — featured, taller -->
+      <div class="svc-card rv d2" style="height:500px;outline:1px solid rgba(201,169,110,.5)">
+        <img src="https://images.unsplash.com/photo-1604902396830-aca29e19b067?w=700&q=85" alt="Extensions" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"/>
+        <div class="svc-overlay" style="background:linear-gradient(to top,rgba(42,26,20,.92) 0%,rgba(42,26,20,.05) 55%)"></div>
+        <!-- Badge -->
+        <div class="absolute top-4 left-4 z-10 px-3 py-1" style="background:#C9A96E">
+          <p class="eyebrow" style="color:#2A1A14;font-size:8px">★ Bestseller</p>
+        </div>
+        <div class="svc-body">
+          <p class="eyebrow mb-2" style="color:rgba(201,169,110,.7)">Extensions & Nail Art</p>
+          <h3 class="font-display text-nude1 font-light text-2xl mb-2">La signature Rayhane</h3>
+          <div class="gl-solid block mb-3" style="width:28px;height:1px;background:#C9A96E"></div>
+          <p class="font-body font-light text-nude3 text-xs leading-loose mb-3">
+            Longueur, volume et créations uniques — dorures, gemmes, peinture main levée.
+          </p>
+          <p class="font-display font-light" style="color:#C9A96E;font-size:1.2rem">À partir de 75 €</p>
+        </div>
+      </div>
+
+      <!-- Card 3 -->
+      <div class="svc-card rv d3" style="height:500px">
+        <img src="https://images.unsplash.com/photo-1519014816548-bf5fe059798b?w=700&q=85" alt="Manucure" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(.8) sepia(.2)"/>
+        <div class="svc-overlay"></div>
+        <div class="svc-body">
+          <p class="eyebrow mb-2" style="color:rgba(201,169,110,.7)">Manucure japonaise</p>
+          <h3 class="font-display text-nude1 font-light text-2xl mb-2">Le soin holistique</h3>
+          <div class="gl-solid block mb-3" style="width:28px;height:1px;background:#C9A96E"></div>
+          <p class="font-body font-light text-nude3 text-xs leading-loose mb-3">
+            Technique P.Shine, brillance naturelle. Idéale pour les ongles fragilisés.
+          </p>
+          <p class="font-display font-light" style="color:#C9A96E;font-size:1.2rem">À partir de 55 €</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom row -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-1">
+      <div class="svc-card rv d4" style="height:280px">
+        <img src="https://images.unsplash.com/photo-1604654894610-df63bc536371?w=600&q=80" alt="Semi-permanent" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:hue-rotate(340deg) saturate(.7)"/>
+        <div class="svc-overlay"></div>
+        <div class="svc-body">
+          <p class="eyebrow mb-1" style="color:rgba(201,169,110,.7)">Semi-permanent</p>
+          <h3 class="font-display text-nude1 font-light text-xl">Éclat quotidien</h3>
+          <p class="font-display font-light mt-2" style="color:#C9A96E;font-size:1.1rem">À partir de 35 €</p>
+        </div>
+      </div>
+
+      <div class="svc-card rv d5" style="height:280px">
+        <div class="absolute inset-0" style="background:linear-gradient(135deg,#F0D0C8,#EFE3DA)"></div>
+        <div class="absolute inset-0 flex items-center justify-center p-8">
+          <!-- Bloom illustration -->
+          <svg width="80" height="80" viewBox="0 0 80 80" class="absolute opacity-20">
+            <ellipse cx="40" cy="12" rx="8" ry="14" fill="#C9A96E" transform="rotate(0 40 40)"/>
+            <ellipse cx="40" cy="12" rx="8" ry="14" fill="#C9A96E" transform="rotate(45 40 40)"/>
+            <ellipse cx="40" cy="12" rx="8" ry="14" fill="#C9A96E" transform="rotate(90 40 40)"/>
+            <ellipse cx="40" cy="12" rx="8" ry="14" fill="#C9A96E" transform="rotate(135 40 40)"/>
+            <ellipse cx="40" cy="12" rx="8" ry="14" fill="#C9A96E" transform="rotate(180 40 40)"/>
+            <ellipse cx="40" cy="12" rx="8" ry="14" fill="#C9A96E" transform="rotate(225 40 40)"/>
+            <ellipse cx="40" cy="12" rx="8" ry="14" fill="#C9A96E" transform="rotate(270 40 40)"/>
+            <ellipse cx="40" cy="12" rx="8" ry="14" fill="#C9A96E" transform="rotate(315 40 40)"/>
+            <circle cx="40" cy="40" r="9" fill="#C9A96E"/>
+          </svg>
+          <div class="text-center relative z-10">
+            <p class="eyebrow mb-2" style="color:#A07840">Baby boomer</p>
+            <h3 class="font-display font-light text-nuit text-xl mb-3">Le classique revisité</h3>
+            <a href="#contact" class="btn-outline" style="border-color:rgba(160,120,64,.6)"><span>Sur rendez-vous</span></a>
+          </div>
+        </div>
+      </div>
+
+      <div class="rv d6 flex items-center justify-center p-10 text-center" style="height:280px;background:#2A1A14">
+        <div>
+          <p class="eyebrow mb-3" style="color:#C9A96E">Vous hésitez ?</p>
+          <div class="gl-solid block mx-auto mb-5" style="width:28px;height:1px;background:#C9A96E"></div>
+          <p class="font-display text-nude1 font-light italic mb-6" style="font-size:1.3rem;line-height:1.5">
+            Rayhane vous guide vers la prestation idéale.
+          </p>
+          <a href="https://wa.me/33612345678" class="btn-outline"><span>Conseil gratuit</span></a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ══════════ QUOTE ══════════ -->
+<section class="py-24 px-6 text-center rv" style="background:linear-gradient(135deg,#2A1A14 0%,#3d1a1a 100%);position:relative;overflow:hidden">
+  <!-- Watermark -->
+  <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+    <svg width="400" height="400" viewBox="0 0 200 200" class="opacity-5" fill="none">
+      <ellipse cx="100" cy="30" rx="18" ry="34" fill="#C9A96E" transform="rotate(0 100 100)"/>
+      <ellipse cx="100" cy="30" rx="18" ry="34" fill="#C9A96E" transform="rotate(30 100 100)"/>
+      <ellipse cx="100" cy="30" rx="18" ry="34" fill="#C9A96E" transform="rotate(60 100 100)"/>
+      <ellipse cx="100" cy="30" rx="18" ry="34" fill="#C9A96E" transform="rotate(90 100 100)"/>
+      <ellipse cx="100" cy="30" rx="18" ry="34" fill="#C9A96E" transform="rotate(120 100 100)"/>
+      <ellipse cx="100" cy="30" rx="18" ry="34" fill="#C9A96E" transform="rotate(150 100 100)"/>
+      <ellipse cx="100" cy="30" rx="18" ry="34" fill="#C9A96E" transform="rotate(180 100 100)"/>
+      <ellipse cx="100" cy="30" rx="18" ry="34" fill="#C9A96E" transform="rotate(210 100 100)"/>
+      <ellipse cx="100" cy="30" rx="18" ry="34" fill="#C9A96E" transform="rotate(240 100 100)"/>
+      <ellipse cx="100" cy="30" rx="18" ry="34" fill="#C9A96E" transform="rotate(270 100 100)"/>
+      <ellipse cx="100" cy="30" rx="18" ry="34" fill="#C9A96E" transform="rotate(300 100 100)"/>
+      <ellipse cx="100" cy="30" rx="18" ry="34" fill="#C9A96E" transform="rotate(330 100 100)"/>
+      <circle cx="100" cy="100" r="22" fill="#C9A96E"/>
+    </svg>
+  </div>
+  <div class="max-w-3xl mx-auto relative z-10">
+    <p class="font-script mb-2" style="font-size:4rem;color:rgba(201,169,110,.3);line-height:1">"</p>
+    <blockquote class="font-display font-light text-nude1 leading-snug" style="font-size:clamp(1.5rem,3vw,2.4rem)">
+      Un ongle soigné, c'est une<br>
+      <em><span class="gold-text">fleur qui s'épanouit</span></em><br>
+      en plein cœur de votre journée.
+    </blockquote>
+    <p class="eyebrow mt-8" style="color:#A88878;font-size:9px">— Rayhane, fondatrice · Blooming</p>
+  </div>
+</section>
+
+<!-- ══════════ CONTACT ══════════ -->
+<section id="contact" class="py-28 px-6 lg:px-12" style="background:#FDF5F3">
+  <div class="max-w-7xl mx-auto">
+
+    <div class="text-center mb-16 rv">
+      <p class="eyebrow mb-4" style="color:#C9A96E">Venez nous trouver</p>
+      <div class="gl mx-auto mb-6" style="width:80px"></div>
+      <h2 class="font-display font-light text-nuit leading-tight" style="font-size:clamp(2rem,3.5vw,3rem)">
+        Blooming vous <em class="gold-text">attend</em>
+      </h2>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-5 gap-12 items-start">
+
+      <!-- Info — 2 cols -->
+      <div class="lg:col-span-2 rvl">
+
+        <!-- Brand mini block -->
+        <div class="mb-10 p-7" style="background:#F8E8E3;border-left:2px solid #C9A96E">
+          <p class="font-script mb-1" style="font-size:2rem;color:#C9A96E;line-height:1">Blooming</p>
+          <p class="eyebrow" style="color:#A88878;font-size:9px">by Rayhane · Nail Studio Paris</p>
+          <p class="font-body font-light text-moka text-xs mt-3 leading-loose">
+            Un espace où vous vous épanouissez, loin du bruit du monde.
+          </p>
+        </div>
+
+        <!-- Contacts -->
+        <div>
+          <div class="cinfo">
+            <div class="cicon">
+              <svg width="18" height="18" fill="none" stroke="#C9A96E" stroke-width="1.3" viewBox="0 0 24 24">
+                <path d="M12 21s-8-6.5-8-13a8 8 0 1116 0c0 6.5-8 13-8 13z"/><circle cx="12" cy="8" r="2.5"/>
+              </svg>
+            </div>
+            <div>
+              <p class="eyebrow mb-1" style="color:#C9A96E;font-size:9px">Adresse</p>
+              <p class="font-display font-light text-nuit" style="font-size:1.1rem">14 Rue du Faubourg Saint-Honoré</p>
+              <p class="font-body font-light text-moka text-xs mt-0.5">75008 Paris · Métro Concorde</p>
+            </div>
+          </div>
+
+          <div class="cinfo">
+            <div class="cicon">
+              <svg width="18" height="18" fill="none" stroke="#C9A96E" stroke-width="1.3" viewBox="0 0 24 24">
+                <path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/>
+              </svg>
+            </div>
+            <div>
+              <p class="eyebrow mb-1" style="color:#C9A96E;font-size:9px">WhatsApp</p>
+              <a href="https://wa.me/33612345678" class="font-display font-light text-nuit hover:text-or3 transition-colors" style="font-size:1.1rem">+33 6 12 34 56 78</a>
+              <p class="font-body font-light text-moka text-xs mt-0.5">Disponible 7j/7 · 9h–20h</p>
+            </div>
+          </div>
+
+          <div class="cinfo">
+            <div class="cicon">
+              <svg width="18" height="18" fill="none" stroke="#C9A96E" stroke-width="1.3" viewBox="0 0 24 24">
+                <rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 8l10 7 10-7"/>
+              </svg>
+            </div>
+            <div>
+              <p class="eyebrow mb-1" style="color:#C9A96E;font-size:9px">Email</p>
+              <a href="mailto:bonjour@blooming-rayhane.fr" class="font-display font-light text-nuit hover:text-or3 transition-colors" style="font-size:1rem">bonjour@blooming-rayhane.fr</a>
+              <p class="font-body font-light text-moka text-xs mt-0.5">Réponse sous 24h</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Horaires -->
+        <div class="mt-6 mb-8 p-6" style="background:#F0D0C8;background:linear-gradient(135deg,rgba(240,208,200,.4),rgba(201,169,110,.1))">
+          <p class="eyebrow mb-4" style="color:#A07840">Horaires</p>
+          <div style="display:grid;grid-template-columns:1fr 1fr;row-gap:8px">
+            <p class="font-body font-light text-moka text-xs">Lun – Ven</p>
+            <p class="font-body text-nuit text-xs font-medium">9h – 20h</p>
+            <p class="font-body font-light text-moka text-xs">Samedi</p>
+            <p class="font-body text-nuit text-xs font-medium">9h – 18h</p>
+            <p class="font-body font-light text-moka text-xs">Dimanche</p>
+            <p class="font-body text-xs" style="color:#A88878">Sur rendez-vous</p>
+          </div>
+        </div>
+
+        <!-- WA CTA -->
+        <a href="https://wa.me/33612345678?text=Bonjour%20Rayhane%2C%20je%20souhaite%20prendre%20rendez-vous."
+           class="btn-fill w-full justify-center">
+          <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+            <path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/>
+          </svg>
+          <span>Réserver via WhatsApp</span>
+        </a>
+      </div>
+
+      <!-- Map — 3 cols -->
+      <div class="lg:col-span-3 rvr">
+        <div class="map-wrap" style="height:380px">
+          <iframe
+            src="https://www.openstreetmap.org/export/embed.html?bbox=2.297%2C48.857%2C2.335%2C48.878&layer=mapnik&marker=48.8683%2C2.3157"
+            width="100%" height="380"
+            style="border:none;filter:sepia(.35) contrast(1.05) brightness(.93) saturate(.8)"
+            title="Localisation Blooming by Rayhane"
+            loading="lazy">
+          </iframe>
+        </div>
+        <div class="flex items-center justify-between mt-4 px-1">
+          <p class="font-body font-light text-xs" style="color:#A88878">14 Rue du Faubourg Saint-Honoré, Paris 8e</p>
+          <a href="https://maps.google.com/?q=14+Rue+du+Faubourg+Saint-Honoré+75008+Paris" target="_blank"
+             class="btn-outline" style="padding:8px 18px;font-size:9px">
+            <span>Google Maps</span>
+          </a>
+        </div>
+
+        <!-- Instagram teaser -->
+        <div class="mt-8 p-7" style="background:#F8E8E3;border:1px solid rgba(201,169,110,.2)">
+          <p class="eyebrow mb-3" style="color:#C9A96E;font-size:9px">Rejoignez notre univers</p>
+          <p class="font-display font-light text-nuit italic mb-5" style="font-size:1.3rem">
+            Découvrez nos créations <span class="gold-text">au quotidien</span>
+          </p>
+          <div class="flex gap-3">
+            <a href="#" aria-label="Instagram"
+               class="btn-outline" style="padding:8px 20px;gap:6px">
+              <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.3" viewBox="0 0 24 24">
+                <rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="#C9A96E" stroke="none"/>
+              </svg>
+              <span>Instagram</span>
+            </a>
+            <a href="#" aria-label="TikTok"
+               class="btn-outline" style="padding:8px 20px;gap:6px">
+              <svg width="13" height="13" fill="#C9A96E" viewBox="0 0 24 24">
+                <path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.73a8.1 8.1 0 004.74 1.52V6.8a4.85 4.85 0 01-.97-.11z"/>
+              </svg>
+              <span>TikTok</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ FOOTER ══════════ -->
+<footer style="background:#2A1A14" class="pt-16 pb-8 px-6 lg:px-12">
+  <div class="max-w-7xl mx-auto">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-10 pb-12 mb-8" style="border-bottom:1px solid rgba(201,169,110,.12)">
+
+      <!-- Brand -->
+      <div>
+        <svg width="44" height="44" viewBox="0 0 80 80" class="mb-4" fill="none">
+          <ellipse cx="40" cy="12" rx="9" ry="16" fill="rgba(201,169,110,.7)" transform="rotate(0 40 40)"/>
+          <ellipse cx="40" cy="12" rx="9" ry="16" fill="rgba(201,169,110,.5)" transform="rotate(45 40 40)"/>
+          <ellipse cx="40" cy="12" rx="9" ry="16" fill="rgba(201,169,110,.6)" transform="rotate(90 40 40)"/>
+          <ellipse cx="40" cy="12" rx="9" ry="16" fill="rgba(201,169,110,.4)" transform="rotate(135 40 40)"/>
+          <ellipse cx="40" cy="12" rx="9" ry="16" fill="rgba(201,169,110,.7)" transform="rotate(180 40 40)"/>
+          <ellipse cx="40" cy="12" rx="9" ry="16" fill="rgba(201,169,110,.5)" transform="rotate(225 40 40)"/>
+          <ellipse cx="40" cy="12" rx="9" ry="16" fill="rgba(201,169,110,.6)" transform="rotate(270 40 40)"/>
+          <ellipse cx="40" cy="12" rx="9" ry="16" fill="rgba(201,169,110,.4)" transform="rotate(315 40 40)"/>
+          <circle cx="40" cy="40" r="10" fill="#F8E8E3" stroke="#C9A96E" stroke-width="1"/>
+        </svg>
+        <p class="font-script mb-1" style="font-size:1.8rem;color:#C9A96E;line-height:1.1">Blooming</p>
+        <p class="eyebrow" style="color:#A88878;font-size:8px">by Rayhane · Nail Studio</p>
+        <p class="font-body font-light text-xs mt-4 leading-loose" style="color:#5A3A32;max-width:200px">
+          L'art de sublimer chaque détail, avec douceur et précision.
+        </p>
+      </div>
+
+      <!-- Nav -->
+      <div>
+        <p class="eyebrow mb-5" style="color:#C9A96E;font-size:9px">Navigation</p>
+        <div class="flex flex-col gap-3">
+          <a href="#about"    class="font-body font-light text-xs transition-colors duration-300" style="color:#5A3A32" onmouseover="this.style.color='#C9A96E'" onmouseout="this.style.color='#5A3A32'">À propos de Rayhane</a>
+          <a href="#services" class="font-body font-light text-xs transition-colors duration-300" style="color:#5A3A32" onmouseover="this.style.color='#C9A96E'" onmouseout="this.style.color='#5A3A32'">Nos prestations</a>
+          <a href="#contact"  class="font-body font-light text-xs transition-colors duration-300" style="color:#5A3A32" onmouseover="this.style.color='#C9A96E'" onmouseout="this.style.color='#5A3A32'">Nous trouver</a>
+        </div>
+      </div>
+
+      <!-- Contact mini -->
+      <div>
+        <p class="eyebrow mb-5" style="color:#C9A96E;font-size:9px">Contact rapide</p>
+        <div class="flex flex-col gap-3">
+          <a href="https://wa.me/33612345678" class="font-body font-light text-xs" style="color:#5A3A32" onmouseover="this.style.color='#C9A96E'" onmouseout="this.style.color='#5A3A32'">+33 6 12 34 56 78</a>
+          <a href="mailto:bonjour@blooming-rayhane.fr" class="font-body font-light text-xs" style="color:#5A3A32" onmouseover="this.style.color='#C9A96E'" onmouseout="this.style.color='#5A3A32'">bonjour@blooming-rayhane.fr</a>
+          <p class="font-body font-light text-xs" style="color:#5A3A32">Paris 8e · Métro Concorde</p>
+        </div>
+        <div class="flex gap-3 mt-5">
+          <a href="#" class="cicon" style="width:32px;height:32px" aria-label="Instagram">
+            <svg width="13" height="13" fill="none" stroke="#C9A96E" stroke-width="1.3" viewBox="0 0 24 24">
+              <rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/>
+            </svg>
+          </a>
+          <a href="#" class="cicon" style="width:32px;height:32px" aria-label="TikTok">
+            <svg width="13" height="13" fill="#C9A96E" viewBox="0 0 24 24">
+              <path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.73a8.1 8.1 0 004.74 1.52V6.8a4.85 4.85 0 01-.97-.11z"/>
+            </svg>
+          </a>
+        </div>
+      </div>
+
+    </div>
+    <div class="flex flex-col md:flex-row items-center justify-between gap-3">
+      <p class="font-body font-light text-xs" style="color:#3d2820">© 2024 Blooming by Rayhane · Tous droits réservés</p>
+      <p class="eyebrow" style="color:#3d2820;font-size:8px">Paris, France · Nail Studio</p>
+    </div>
+  </div>
+</footer>
+
+<!-- ══════════ JS ══════════ -->
+<script>
+// ── Preloader ──
+window.addEventListener('load',()=>{
+  setTimeout(()=>{
+    const p=document.getElementById('preloader');
+    p.classList.add('hide');
+    setTimeout(()=>p.remove(),1000);
+  },1800);
+});
+
+// ── Custom cursor ──
+const cur=document.getElementById('cursor');
+const ring=document.getElementById('cursor-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{
+  mx=e.clientX;my=e.clientY;
+  cur.style.left=mx+'px';cur.style.top=my+'px';
+});
+function animRing(){
+  rx+=(mx-rx)*.12; ry+=(my-ry)*.12;
+  ring.style.left=rx+'px'; ring.style.top=ry+'px';
+  requestAnimationFrame(animRing);
+}
+animRing();
+document.querySelectorAll('a,button').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{ring.style.width='60px';ring.style.height='60px';ring.style.opacity='.4'});
+  el.addEventListener('mouseleave',()=>{ring.style.width='36px';ring.style.height='36px';ring.style.opacity='1'});
+});
+
+// ── Navbar scroll ──
+const nb=document.getElementById('navbar');
+window.addEventListener('scroll',()=>nb.classList.toggle('scrolled',scrollY>60));
+
+// ── Mobile menu ──
+const mb2=document.getElementById('mobileBtn'),mm=document.getElementById('mobileMenu');
+mb2.addEventListener('click',()=>{mm.classList.toggle('hidden');mm.classList.toggle('flex')});
+mm.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{mm.classList.add('hidden');mm.classList.remove('flex')}));
+
+// ── Hero slider ──
+let cur2=0;
+const slides=document.querySelectorAll('.slide');
+const dots=document.querySelectorAll('.dot');
+let auto,pgAnim;
+
+function goToSlide(n){
+  slides[cur2].classList.remove('active');
+  dots[cur2].classList.remove('active');
+  cur2=(n+slides.length)%slides.length;
+  slides[cur2].classList.add('active');
+  dots[cur2].classList.add('active');
+  resetPg();
+}
+function nextSlide(){goToSlide(cur2+1)}
+function prevSlide(){goToSlide(cur2-1)}
+
+function resetPg(){
+  const b=document.getElementById('pgbar');
+  b.style.transition='none';b.style.width='0';
+  requestAnimationFrame(()=>{
+    requestAnimationFrame(()=>{
+      b.style.transition='width 5s linear';
+      b.style.width='100%';
+    });
+  });
+}
+
+function startAuto(){
+  clearInterval(auto);
+  auto=setInterval(nextSlide,5000);
+}
+
+document.getElementById('hero').addEventListener('mouseenter',()=>clearInterval(auto));
+document.getElementById('hero').addEventListener('mouseleave',startAuto);
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')nextSlide();if(e.key==='ArrowLeft')prevSlide()});
+startAuto();
+resetPg();
+
+// ── Floating petals ──
+const petalBg=document.getElementById('petalBg');
+const colors=['rgba(240,208,200,.35)','rgba(226,175,163,.25)','rgba(201,169,110,.2)','rgba(248,232,227,.4)'];
+for(let i=0;i<18;i++){
+  const p=document.createElement('div');
+  p.className='fp';
+  const size=Math.random()*16+8;
+  const left=Math.random()*100;
+  const dur=Math.random()*12+8;
+  const delay=Math.random()*10;
+  const color=colors[Math.floor(Math.random()*colors.length)];
+  p.style.cssText=`
+    width:${size}px;height:${size*1.6}px;left:${left}%;
+    background:${color};
+    border-radius:50% 50% 50% 50%/60% 60% 40% 40%;
+    filter:blur(${Math.random()*2}px);
+    animation-duration:${dur}s;
+    animation-delay:${delay}s;
+  `;
+  petalBg.appendChild(p);
+}
+
+// ── Scroll reveal ──
+const obs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){e.target.classList.add('on');obs.unobserve(e.target)}
+  });
+},{threshold:.1});
+document.querySelectorAll('.rv,.rvl,.rvr').forEach(el=>obs.observe(el));
+</script>
+</body>
+</html>
